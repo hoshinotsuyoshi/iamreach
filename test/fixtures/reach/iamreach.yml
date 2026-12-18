@@ -1,0 +1,9 @@
+account_id: "111122223333"
+region: ap-northeast-1
+protect:
+  - secret: db-password
+    allowed: [app-prod-task]
+  - lambda_env: app-prod-api
+    allowed: [app-prod-task]
+admin:
+  allowed: [app-prod-admin]

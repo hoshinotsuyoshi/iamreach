@@ -1,0 +1,94 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.0",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_iam_role.readonly",
+          "mode": "managed", "type": "aws_iam_role", "name": "readonly",
+          "values": {
+            "name": "app-prod-readonly", "path": "/",
+            "assume_role_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"111122223333\"},\"Action\":\"sts:AssumeRole\"}]}",
+            "managed_policy_arns": ["arn:aws:iam::aws:policy/ExampleReadOnly", "arn:aws:iam::aws:policy/AWSBillingReadOnlyAccess"]
+          }
+        },
+        {
+          "address": "aws_iam_role_policy.readonly",
+          "mode": "managed", "type": "aws_iam_role_policy", "name": "readonly",
+          "values": {
+            "name": "read", "role": "app-prod-readonly",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"lambda:GetAccountSettings\",\"s3:GetObject\"],\"Resource\":[\"*\",\"arn:aws:s3:::example-app-data/*\"]}]}"
+          }
+        },
+        {
+          "address": "aws_iam_role.admin",
+          "mode": "managed", "type": "aws_iam_role", "name": "admin",
+          "values": {
+            "name": "app-prod-admin", "path": "/",
+            "assume_role_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:user/break-glass\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":\"true\"}}}]}"
+          }
+        },
+        {
+          "address": "aws_iam_role_policy.admin",
+          "mode": "managed", "type": "aws_iam_role_policy", "name": "admin",
+          "values": {
+            "name": "all", "role": "app-prod-admin",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}"
+          }
+        },
+        {
+          "address": "aws_iam_user.break_glass",
+          "mode": "managed", "type": "aws_iam_user", "name": "break_glass",
+          "values": { "name": "break-glass", "path": "/" }
+        },
+        {
+          "address": "aws_iam_user.ci",
+          "mode": "managed", "type": "aws_iam_user", "name": "ci",
+          "values": { "name": "ci-deployer", "path": "/" }
+        },
+        {
+          "address": "aws_iam_user_policy.ci",
+          "mode": "managed", "type": "aws_iam_user_policy", "name": "ci",
+          "values": {
+            "name": "deploy", "user": "ci-deployer",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"iam:PassRole\",\"lambda:UpdateFunctionConfiguration\"],\"Resource\":[\"arn:aws:iam::111122223333:role/app-prod-task\",\"arn:aws:lambda:ap-northeast-1:111122223333:function:app-prod-api\"]}]}"
+          }
+        },
+        {
+          "address": "aws_iam_role.task",
+          "mode": "managed", "type": "aws_iam_role", "name": "task",
+          "values": {
+            "name": "app-prod-task", "path": "/",
+            "assume_role_policy": "{\"Version\":\"2012-10-17\",\"Statement\":{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"lambda.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}}",
+            "inline_policy": [
+              { "name": "secrets",
+                "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"secretsmanager:GetSecretValue\",\"Resource\":\"arn:aws:secretsmanager:ap-northeast-1:111122223333:secret:db-password-??????\"}]}" }
+            ]
+          }
+        },
+        {
+          "address": "aws_lambda_function.api",
+          "mode": "managed", "type": "aws_lambda_function", "name": "api",
+          "values": { "function_name": "app-prod-api" }
+        },
+        {
+          "address": "aws_secretsmanager_secret.db",
+          "mode": "managed", "type": "aws_secretsmanager_secret", "name": "db",
+          "values": { "name": "db-password" }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    { "address": "aws_lambda_function.api", "change": { "after_unknown": { "arn": true, "role": true, "environment": [ { "variables": true } ] } } }
+  ],
+  "configuration": {
+    "root_module": {
+      "resources": [
+        { "address": "aws_lambda_function.api", "type": "aws_lambda_function", "name": "api",
+          "expressions": { "role": { "references": ["aws_iam_role.task.arn", "aws_iam_role.task"] } } }
+      ]
+    }
+  }
+}

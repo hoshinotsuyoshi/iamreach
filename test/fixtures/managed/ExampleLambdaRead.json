@@ -1,0 +1,15 @@
+{
+  "name": "ExampleLambdaRead",
+  "arn": "arn:aws:iam::aws:policy/ExampleLambdaRead",
+  "version": "v7",
+  "created": "January 01, 2020, 00:00 UTC",
+  "edited": "January 01, 2026, 00:00 UTC",
+  "url": "https://example.com/managed-policy/ExampleLambdaRead.html",
+  "document": {
+    "Version": "2012-10-17",
+    "Statement": [
+      { "Effect": "Allow", "Action": ["lambda:Get*", "lambda:List*"], "Resource": "*" }
+    ]
+  },
+  "retrieved": "2026-12-13"
+}

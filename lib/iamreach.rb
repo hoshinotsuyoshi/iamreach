@@ -1,0 +1,18 @@
+# frozen_string_literal: true
+
+require_relative "iamreach/version"
+require_relative "iamreach/text"
+require_relative "iamreach/glob"
+require_relative "iamreach/catalog"
+require_relative "iamreach/model"
+require_relative "iamreach/policy_doc"
+require_relative "iamreach/managed_policies"
+require_relative "iamreach/fetch_managed"
+require_relative "iamreach/plan_reader"
+require_relative "iamreach/hcl"
+require_relative "iamreach/config"
+require_relative "iamreach/search"
+require_relative "iamreach/deny_classifier"
+require_relative "iamreach/lean_check"
+require_relative "iamreach/report"
+require_relative "iamreach/cli"

@@ -1,0 +1,15 @@
+{
+  "name": "ExampleReadOnly",
+  "arn": "arn:aws:iam::aws:policy/ExampleReadOnly",
+  "version": "v3",
+  "created": "January 01, 2020, 00:00 UTC",
+  "edited": "January 01, 2026, 00:00 UTC",
+  "url": "https://example.com/managed-policy/ExampleReadOnly.html",
+  "document": {
+    "Version": "2012-10-17",
+    "Statement": [
+      { "Effect": "Allow", "Action": ["s3:Get*", "s3:List*", "cloudwatch:Describe*"], "Resource": "*" }
+    ]
+  },
+  "retrieved": "2026-12-13"
+}

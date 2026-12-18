@@ -1,0 +1,11 @@
+account_id: "111122223333"
+region: ap-northeast-1
+protect:
+  - secret: db-password
+    allowed: [app-prod-build, deploy-bot]
+  - ecs_task_env: example-app
+    allowed: []
+admin:
+  allowed: [app-prod-cfn]
+organization:
+  path: [r-ab12]

@@ -1,0 +1,7 @@
+account_id: "111122223333"
+region: ap-northeast-1
+protect:
+  - secret: app-db-password
+    allowed: [app-migrate, app-api]   # the migration build and the API may read the password
+  - lambda_env: app-api
+    allowed: []

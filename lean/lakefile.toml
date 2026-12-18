@@ -1,0 +1,5 @@
+name = "iamreach"
+defaultTargets = ["Iamreach"]
+
+[[lean_lib]]
+name = "Iamreach"

@@ -1,0 +1,12 @@
+account_id: "111122223333"
+region: ap-northeast-1
+external:
+  - name: app-main-ci
+    github: example-org/example-app
+    sub: repo:example-org/example-app:ref:refs/heads/main
+  - name: app-branches
+    github: example-org/example-app
+    sub: repo:example-org/example-app:ref:refs/heads/*
+protect:
+  - secret: db-password
+    allowed: [app-task, app-main-ci]

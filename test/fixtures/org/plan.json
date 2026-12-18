@@ -1,0 +1,414 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.0",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_iam_role.task",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "task",
+          "values": {
+            "name": "app-prod-task",
+            "path": "/",
+            "assume_role_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"lambda.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}",
+            "inline_policy": [
+              {
+                "name": "read",
+                "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"secretsmanager:GetSecretValue\",\"s3:GetObject\",\"kms:Decrypt\"],\"Resource\":\"*\"}]}"
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_lambda_function.api",
+          "mode": "managed",
+          "type": "aws_lambda_function",
+          "name": "api",
+          "values": {
+            "function_name": "app-prod-api",
+            "role": "arn:aws:iam::111122223333:role/app-prod-task",
+            "environment": [
+              {
+                "variables": {
+                  "LOG_LEVEL": "info"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_iam_role.reader",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "reader",
+          "values": {
+            "name": "app-prod-reader",
+            "path": "/",
+            "assume_role_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Action\":\"sts:AssumeRole\"}]}"
+          }
+        },
+        {
+          "address": "aws_iam_role.auditor",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "auditor",
+          "values": {
+            "name": "app-prod-auditor",
+            "path": "/",
+            "assume_role_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Action\":\"sts:AssumeRole\"}]}",
+            "inline_policy": [
+              {
+                "name": "read",
+                "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:ListBucket\",\"kms:Decrypt\"],\"Resource\":\"*\"}]}"
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_secretsmanager_secret.db",
+          "mode": "managed",
+          "type": "aws_secretsmanager_secret",
+          "name": "db",
+          "values": {
+            "name": "db-password"
+          }
+        },
+        {
+          "address": "aws_s3_bucket.data",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "data",
+          "values": {
+            "bucket": "example-app-data"
+          }
+        },
+        {
+          "address": "aws_s3_bucket_policy.data",
+          "mode": "managed",
+          "type": "aws_s3_bucket_policy",
+          "name": "data",
+          "values": {
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"ReaderRole\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/app-prod-reader\"},\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-app-data/*\"},{\"Sid\":\"TlsOnly\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::example-app-data\",\"arn:aws:s3:::example-app-data/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}"
+          }
+        },
+        {
+          "address": "aws_kms_key.data",
+          "mode": "managed",
+          "type": "aws_kms_key",
+          "name": "data",
+          "values": {
+            "description": "example-app-data",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"Admin\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/app-prod-admin\"},\"Action\":\"kms:*\",\"Resource\":\"*\"},{\"Sid\":\"Use\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":[\"arn:aws:iam::111122223333:role/app-prod-task\",\"arn:aws:iam::111122223333:role/app-prod-reader\"]},\"Action\":[\"kms:Decrypt\",\"kms:GenerateDataKey\"],\"Resource\":\"*\"}]}"
+          }
+        },
+        {
+          "address": "aws_s3_bucket_server_side_encryption_configuration.data",
+          "mode": "managed",
+          "type": "aws_s3_bucket_server_side_encryption_configuration",
+          "name": "data",
+          "values": {
+            "rule": [
+              {
+                "apply_server_side_encryption_by_default": [
+                  {
+                    "sse_algorithm": "aws:kms"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_iam_policy.boundary",
+          "mode": "managed",
+          "type": "aws_iam_policy",
+          "name": "boundary",
+          "values": {
+            "name": "operator-boundary",
+            "path": "/",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"lambda:*\",\"s3:*\",\"secretsmanager:*\",\"kms:*\",\"sts:AssumeRole\"],\"Resource\":\"*\"}]}"
+          }
+        },
+        {
+          "address": "aws_ssoadmin_permission_set.operator",
+          "mode": "managed",
+          "type": "aws_ssoadmin_permission_set",
+          "name": "operator",
+          "values": {
+            "name": "ExampleOperator",
+            "instance_arn": "arn:aws:sso:::instance/ssoins-0000000000000000"
+          }
+        },
+        {
+          "address": "aws_ssoadmin_permission_set_inline_policy.operator",
+          "mode": "managed",
+          "type": "aws_ssoadmin_permission_set_inline_policy",
+          "name": "operator",
+          "values": {
+            "inline_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"lambda:UpdateFunctionConfiguration\",\"secretsmanager:GetSecretValue\",\"iam:CreateRole\"],\"Resource\":\"*\"}]}"
+          }
+        },
+        {
+          "address": "aws_ssoadmin_managed_policy_attachment.operator",
+          "mode": "managed",
+          "type": "aws_ssoadmin_managed_policy_attachment",
+          "name": "operator",
+          "values": {
+            "managed_policy_arn": "arn:aws:iam::aws:policy/ExampleReadOnly"
+          }
+        },
+        {
+          "address": "aws_ssoadmin_permissions_boundary_attachment.operator",
+          "mode": "managed",
+          "type": "aws_ssoadmin_permissions_boundary_attachment",
+          "name": "operator",
+          "values": {
+            "permissions_boundary": [
+              {
+                "customer_managed_policy_reference": [
+                  {
+                    "name": "operator-boundary",
+                    "path": "/"
+                  }
+                ],
+                "managed_policy_arn": null
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_ssoadmin_account_assignment.operator",
+          "mode": "managed",
+          "type": "aws_ssoadmin_account_assignment",
+          "name": "operator",
+          "values": {
+            "target_id": "111122223333",
+            "target_type": "AWS_ACCOUNT",
+            "principal_type": "GROUP"
+          }
+        },
+        {
+          "address": "aws_organizations_policy.no_secret_read",
+          "mode": "managed",
+          "type": "aws_organizations_policy",
+          "name": "no_secret_read",
+          "values": {
+            "name": "deny-db-secret-read",
+            "type": "SERVICE_CONTROL_POLICY",
+            "content": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"NoDbSecret\",\"Effect\":\"Deny\",\"Action\":\"secretsmanager:GetSecretValue\",\"Resource\":\"arn:aws:secretsmanager:*:111122223333:secret:db-*\"}]}"
+          }
+        },
+        {
+          "address": "aws_organizations_policy_attachment.root",
+          "mode": "managed",
+          "type": "aws_organizations_policy_attachment",
+          "name": "root",
+          "values": {
+            "target_id": "r-ab12"
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket_policy.data",
+      "change": {
+        "after_unknown": {
+          "bucket": true
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket_server_side_encryption_configuration.data",
+      "change": {
+        "after_unknown": {
+          "bucket": true,
+          "rule": [
+            {
+              "apply_server_side_encryption_by_default": [
+                {
+                  "kms_master_key_id": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "aws_ssoadmin_permission_set.operator",
+      "change": {
+        "after_unknown": {
+          "arn": true
+        }
+      }
+    },
+    {
+      "address": "aws_ssoadmin_permission_set_inline_policy.operator",
+      "change": {
+        "after_unknown": {
+          "permission_set_arn": true
+        }
+      }
+    },
+    {
+      "address": "aws_ssoadmin_managed_policy_attachment.operator",
+      "change": {
+        "after_unknown": {
+          "permission_set_arn": true
+        }
+      }
+    },
+    {
+      "address": "aws_ssoadmin_permissions_boundary_attachment.operator",
+      "change": {
+        "after_unknown": {
+          "permission_set_arn": true
+        }
+      }
+    },
+    {
+      "address": "aws_ssoadmin_account_assignment.operator",
+      "change": {
+        "after_unknown": {
+          "permission_set_arn": true,
+          "principal_id": true
+        }
+      }
+    },
+    {
+      "address": "aws_organizations_policy_attachment.root",
+      "change": {
+        "after_unknown": {
+          "policy_id": true
+        }
+      }
+    },
+    {
+      "address": "aws_kms_key.data",
+      "change": {
+        "after_unknown": {
+          "arn": true,
+          "key_id": true
+        }
+      }
+    }
+  ],
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_s3_bucket_policy.data",
+          "type": "aws_s3_bucket_policy",
+          "name": "data",
+          "expressions": {
+            "bucket": {
+              "references": [
+                "aws_s3_bucket.data.id",
+                "aws_s3_bucket.data"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_s3_bucket_server_side_encryption_configuration.data",
+          "type": "aws_s3_bucket_server_side_encryption_configuration",
+          "name": "data",
+          "expressions": {
+            "bucket": {
+              "references": [
+                "aws_s3_bucket.data.id",
+                "aws_s3_bucket.data"
+              ]
+            },
+            "rule": [
+              {
+                "apply_server_side_encryption_by_default": [
+                  {
+                    "kms_master_key_id": {
+                      "references": [
+                        "aws_kms_key.data.arn",
+                        "aws_kms_key.data"
+                      ]
+                    },
+                    "sse_algorithm": {
+                      "constant_value": "aws:kms"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_ssoadmin_permission_set_inline_policy.operator",
+          "type": "aws_ssoadmin_permission_set_inline_policy",
+          "name": "operator",
+          "expressions": {
+            "permission_set_arn": {
+              "references": [
+                "aws_ssoadmin_permission_set.operator.arn",
+                "aws_ssoadmin_permission_set.operator"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_ssoadmin_managed_policy_attachment.operator",
+          "type": "aws_ssoadmin_managed_policy_attachment",
+          "name": "operator",
+          "expressions": {
+            "permission_set_arn": {
+              "references": [
+                "aws_ssoadmin_permission_set.operator.arn",
+                "aws_ssoadmin_permission_set.operator"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_ssoadmin_permissions_boundary_attachment.operator",
+          "type": "aws_ssoadmin_permissions_boundary_attachment",
+          "name": "operator",
+          "expressions": {
+            "permission_set_arn": {
+              "references": [
+                "aws_ssoadmin_permission_set.operator.arn",
+                "aws_ssoadmin_permission_set.operator"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_ssoadmin_account_assignment.operator",
+          "type": "aws_ssoadmin_account_assignment",
+          "name": "operator",
+          "expressions": {
+            "permission_set_arn": {
+              "references": [
+                "aws_ssoadmin_permission_set.operator.arn",
+                "aws_ssoadmin_permission_set.operator"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_organizations_policy_attachment.root",
+          "type": "aws_organizations_policy_attachment",
+          "name": "root",
+          "expressions": {
+            "policy_id": {
+              "references": [
+                "aws_organizations_policy.no_secret_read.id",
+                "aws_organizations_policy.no_secret_read"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
